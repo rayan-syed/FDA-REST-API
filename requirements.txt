@@ -1,0 +1,8 @@
+pytest
+autopep8
+flake8
+fastapi 
+uvicorn
+pytest
+requests
+httpx
