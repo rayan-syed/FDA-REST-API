@@ -1,12 +1,17 @@
 import requests
 
 BASE_URL = "https://api.fda.gov/drug/event.json"
+API_BASE = "http://127.0.0.1:8000"
 
 
-def pretty_print_reports(results):
+def pretty_print_reports(results, account_id=None):
     for report in results:
         report_id = report.get("safetyreportid", "N/A")
         receivedate = report.get("receivedate", "N/A")
+
+        if account_id:
+            note_text = f"Report {report_id}, date {receivedate}"
+            save_note(account_id, note_text)
 
         reactions = []
         drugs = []
@@ -26,10 +31,27 @@ def pretty_print_reports(results):
         print("received date:", receivedate)
         print("reactions:", reactions[:3])
         print("drugs:", drugs[:3])
-        print("-" * 40)
+
+
+def create_user():
+    r = requests.post(f"{API_BASE}/accounts", json={"username": "fda_user"})
+    if r.status_code == 200:
+        return r.json()["id"]
+    if r.status_code == 409:
+        return 1  # assumption that first user exists alraeyd
+    return None
+
+
+def save_note(account_id, text):
+    requests.post(
+        f"{API_BASE}/accounts/{account_id}/notes",
+        json={"text": text}
+    )
 
 
 def main():
+    account_id = create_user()
+
     print("\n1. basic request")
     r = requests.get(BASE_URL, params={"limit": 2})
     print("status code:", r.status_code)
@@ -50,7 +72,7 @@ def main():
     print("number of results returned:", len(results))
     pretty_print_reports(results)
 
-    print("\n3. pagination with skip")
+    print("\n3. pagination with skip (saving notes)")
     r = requests.get(
         BASE_URL,
         params={
@@ -63,7 +85,7 @@ def main():
     data = r.json()
     results = data.get("results", [])
     print("number of paginated results returned:", len(results))
-    pretty_print_reports(results)
+    pretty_print_reports(results, account_id)
 
     print("\n4. empty results example")
     r = requests.get(

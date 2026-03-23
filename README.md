@@ -55,6 +55,15 @@ uvicorn src.main:app --reload
 Docs:
     http://127.0.0.1:8000/docs
 
+## Integration combining FDA experiments with API
+
+The openFDA script was extended to connect to the FastAPI app.
+
+When `fda_practice.py` runs:
+- it also creates a user in the FastAPI app
+- it fetches FDA reports
+- it saves each report as a note for that user via the API
+
 ## Tests (`tests/test_main.py`)
 
 Covers:
